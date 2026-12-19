@@ -1,0 +1,12 @@
+# Temporary / backup build binaries
+*.old.exe
+*.prev.exe
+src/CursorGenerator.exe
+*.pdb
+
+# OS & Editor metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vs/
+.vscode/

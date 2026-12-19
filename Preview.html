@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cute Bubble Neon Cursor & 120 FPS FX Studio — Xem Trước Tương Tác</title>
+  <style>
+    :root {
+      --bg: #0c0a1a;
+      --card: #171430;
+      --card-light: #f6f6fd;
+      --cyan: #2df5ff;
+      --pink: #ff4bb9;
+      --violet: #b666ff;
+      --gold: #ffda6e;
+      --text: #f3f5ff;
+      --muted: #a2a6ce;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 18% 12%, rgba(45, 245, 255, 0.13), transparent 40%),
+                  radial-gradient(circle at 82% 14%, rgba(255, 75, 185, 0.14), transparent 42%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 34px 24px 64px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+      padding: 30px 26px;
+      background: linear-gradient(135deg, rgba(25,21,52,0.94), rgba(17,14,38,0.96));
+      border: 1.5px solid rgba(45, 245, 255, 0.32);
+      border-radius: 28px;
+      box-shadow: 0 10px 40px rgba(45, 245, 255, 0.09), inset 0 0 28px rgba(255, 75, 185, 0.07);
+    }
+    h1 {
+      font-size: 2.05rem;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, var(--cyan), #d18fff, var(--pink), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    header p { color: var(--muted); font-size: 1rem; max-width: 740px; margin: 0 auto; line-height: 1.6; }
+
+    .badge-row {
+      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px;
+    }
+    .badge {
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: rgba(45, 245, 255, 0.11);
+      border: 1.5px solid rgba(45, 245, 255, 0.38);
+      color: var(--cyan);
+    }
+    .badge.pink {
+      background: rgba(255, 75, 185, 0.12);
+      border-color: rgba(255, 75, 185, 0.42);
+      color: #ff82cf;
+    }
+    .badge.gold {
+      background: rgba(255, 218, 110, 0.12);
+      border-color: rgba(255, 218, 110, 0.45);
+      color: var(--gold);
+    }
+
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin: 30px 0 16px;
+    }
+    .section-header h2 {
+      font-size: 1.25rem; color: var(--cyan); letter-spacing: 0.3px;
+    }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .fps-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(182, 102, 255, 0.16);
+      border: 1.5px solid rgba(182, 102, 255, 0.48);
+      color: #e4c6ff;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .btn-ctrl {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(45, 245, 255, 0.35);
+      background: rgba(23, 20, 48, 0.92);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-ctrl:hover, .btn-ctrl.active {
+      background: rgba(45, 245, 255, 0.18);
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(45, 245, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* PLAYGROUND */
+    .playground {
+      position: relative;
+      border-radius: 28px;
+      border: 1.5px solid rgba(255, 75, 185, 0.42);
+      background: linear-gradient(180deg, rgba(20, 17, 44, 0.96), rgba(13, 11, 29, 0.98));
+      padding: 28px;
+      min-height: 320px;
+      overflow: hidden;
+      cursor: none !important;
+      user-select: none;
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+    }
+    .playground * { cursor: none !important; }
+    .playground.light-bg {
+      background: linear-gradient(180deg, #fafaff, #eceefe);
+      color: #1a1635;
+    }
+    #fxCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 20;
+    }
+    .pg-hint {
+      font-size: 0.92rem; color: var(--muted); margin-bottom: 18px;
+    }
+    .playground.light-bg .pg-hint { color: #544e80; }
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      position: relative;
+      z-index: 5;
+    }
+    .zone-box {
+      padding: 15px 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1.5px solid rgba(45, 245, 255, 0.22);
+      text-align: center;
+      transition: transform 0.18s, border-color 0.18s, background 0.18s;
+    }
+    .playground.light-bg .zone-box {
+      background: rgba(25, 20, 60, 0.05);
+      border-color: rgba(25, 20, 60, 0.16);
+    }
+    .zone-box:hover {
+      border-color: var(--pink);
+      background: rgba(255, 75, 185, 0.12);
+      transform: translateY(-2px) scale(1.01);
+    }
+    .zone-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; color: var(--cyan); }
+    .playground.light-bg .zone-title { color: #007fa3; }
+    .zone-sub { font-size: 0.78rem; opacity: 0.8; }
+
+    /* GALLERY (TRUE 120 FPS SPRITES: 120 frames * 64px = 7680px / 1.0s) */
+    .cursor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 16px;
+    }
+    .cursor-card {
+      background: var(--card);
+      border: 1.5px solid rgba(45, 245, 255, 0.22);
+      border-radius: 24px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .cursor-card.light-mode {
+      background: var(--card-light);
+      color: #181432;
+      border-color: rgba(30, 24, 75, 0.16);
+    }
+    .cursor-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--pink);
+      box-shadow: 0 10px 28px rgba(255, 75, 185, 0.16);
+    }
+    .sprite-stage {
+      width: 88px; height: 88px;
+      border-radius: 24px;
+      background: rgba(0, 0, 0, 0.28);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.12);
+    }
+    .cursor-card.light-mode .sprite-stage {
+      background: #ffffff;
+      border-color: rgba(0, 0, 0, 0.12);
+    }
+    .ani-sprite {
+      width: 64px;
+      height: 64px;
+      background-repeat: no-repeat;
+      background-size: 7680px 64px;
+      animation: playStrip 1.0s steps(120) infinite;
+      will-change: background-position;
+    }
+    @keyframes playStrip {
+      from { background-position: 0 0; }
+      to   { background-position: -7680px 0; }
+    }
+    .c-name { font-weight: 700; font-size: 0.98rem; margin-bottom: 3px; }
+    .c-file { font-family: Consolas, monospace; font-size: 0.8rem; color: var(--cyan); }
+    .cursor-card.light-mode .c-file { color: #c4007a; }
+    .c-role { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .cursor-card.light-mode .c-role { color: #5b5688; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✨ CUTE BUBBLE NEON STUDIO — 120 FPS</h1>
+      <p>Trọn bộ 17 con trỏ tròn bầu mũm mĩm đáng yêu (Bubble Jelly Neon, đa độ phân giải 32/48/64px) kèm hiệu ứng bong bóng đôi, hoa 5 cánh &amp; sao lấp lánh <strong>120 FPS siêu mượt</strong>.</p>
+      <div class="badge-row">
+        <span class="badge gold">✨ Dáng Tròn Bầu Cute (Bubble Jelly)</span>
+        <span class="badge">⚡ Hoạt Ảnh 120 FPS Siêu Mượt</span>
+        <span class="badge pink">🌸 Hiệu Ứng Bong Bóng, Hoa &amp; Sao 120/144/240 FPS</span>
+        <span class="badge">Cài &amp; Khôi Phục 1-Click</span>
+      </div>
+    </header>
+
+    <div class="section-header">
+      <h2>🎮 Khu Vực Thử Nghiệm 120 FPS (Lướt chuột &amp; Click Trái / Phải!)</h2>
+      <div class="controls">
+        <span class="fps-pill" id="fpsBadge">⚡ Màn hình: 120 FPS</span>
+        <button class="btn-ctrl" id="btnTogglePgBg">Đổi nền Sáng / Tối</button>
+        <button class="btn-ctrl active" id="btnToggleTrail">Đuôi Kẹo Neon: BẬT</button>
+        <button class="btn-ctrl active" id="btnToggleClick">Bong Bóng Click: BẬT</button>
+      </div>
+    </div>
+
+    <div class="playground" id="playground">
+      <p class="pg-hint">💖 Rê chuột qua từng ô tròn để đổi con trỏ 120 FPS — Click Chuột Trái tạo Bong Bóng Đôi &amp; Sao, Click Chuột Phải tạo Hoa Sakura 5 Cánh!</p>
+      <div class="zone-grid" id="zoneGrid"></div>
+      <canvas id="fxCanvas"></canvas>
+    </div>
+
+    <div class="section-header">
+      <h2>🍬 Bộ Sưu Tập 17 Con Trỏ Tròn Cute (120 Khung Hình / Chu Kỳ)</h2>
+      <div class="controls">
+        <button class="btn-ctrl" id="btnToggleCardsBg">Xem trên Nền Trắng / Nền Tối</button>
+      </div>
+    </div>
+
+    <div class="cursor-grid" id="cursorGrid"></div>
+  </div>
+
+  <script>
+    const CURSORS = [
+      { id: 'normal',      vi: 'Chọn cơ bản',         role: 'Normal Select (Arrow)',       hx: 8,  hy: 8  },
+      { id: 'link',        vi: 'Bàn tay mũm mĩm',     role: 'Link Select (Hand)',          hx: 24, hy: 8  },
+      { id: 'text',        vi: 'Nhập văn bản',        role: 'Text Select (IBeam)',         hx: 32, hy: 32 },
+      { id: 'working',     vi: 'Chạy nền',            role: 'Working in Background',       hx: 8,  hy: 8  },
+      { id: 'busy',        vi: 'Vòng kẹo xoay (Chờ)', role: 'Busy / Wait',                 hx: 32, hy: 32 },
+      { id: 'help',        vi: 'Trợ giúp (?)',        role: 'Help Select',                 hx: 8,  hy: 8  },
+      { id: 'precision',   vi: 'Tâm ngắm ngọc',       role: 'Precision Select',            hx: 32, hy: 32 },
+      { id: 'unavailable', vi: 'Bánh Donut cấm',      role: 'Unavailable (No)',            hx: 32, hy: 32 },
+      { id: 'move',        vi: 'Di chuyển 4 hướng',   role: 'Move (SizeAll)',              hx: 32, hy: 32 },
+      { id: 'vert',        vi: 'Kéo dọc tròn',        role: 'Vertical Resize (SizeNS)',    hx: 32, hy: 32 },
+      { id: 'horz',        vi: 'Kéo ngang tròn',      role: 'Horizontal Resize (SizeWE)',  hx: 32, hy: 32 },
+      { id: 'dgn1',        vi: 'Kéo chéo chính',      role: 'Diagonal Resize 1 (NW-SE)',   hx: 32, hy: 32 },
+      { id: 'dgn2',        vi: 'Kéo chéo phụ',        role: 'Diagonal Resize 2 (NE-SW)',   hx: 32, hy: 32 },
+      { id: 'handwriting', vi: 'Bút sáp màu Cute',    role: 'Handwriting (NWPen)',         hx: 8,  hy: 8  },
+      { id: 'alternate',   vi: 'Mũi tên hướng lên',   role: 'Alternate Select (UpArrow)',  hx: 32, hy: 8  },
+      { id: 'pin',         vi: 'Bóng bay vị trí',     role: 'Location Select (Pin)',       hx: 24, hy: 8  },
+      { id: 'person',      vi: 'Bé Chibi hồ sơ',      role: 'Person Select (Person)',      hx: 24, hy: 8  }
+    ];
+
+    const cacheBust = Date.now();
+    const grid = document.getElementById('cursorGrid');
+    const zoneGrid = document.getElementById('zoneGrid');
+    const spriteImages = {};
+    let activeCursor = CURSORS[0];
+
+    CURSORS.forEach(c => {
+      const url = `src/preview_assets/${c.id}_strip.png?v=${cacheBust}`;
+      const img = new Image();
+      img.src = url;
+      spriteImages[c.id] = img;
+
+      const card = document.createElement('div');
+      card.className = 'cursor-card';
+      card.innerHTML = `
+        <div class="sprite-stage">
+          <div class="ani-sprite" style="background-image:url('${url}')"></div>
+        </div>
+        <div class="c-name">${c.vi}</div>
+        <div class="c-file">${c.id}.ani</div>
+        <div class="c-role">${c.role}</div>
+      `;
+      grid.appendChild(card);
+
+      const z = document.createElement('div');
+      z.className = 'zone-box';
+      z.innerHTML = `<div class="zone-title">${c.vi}</div><div class="zone-sub">${c.id}.ani</div>`;
+      z.addEventListener('mouseenter', () => { activeCursor = c; });
+      z.addEventListener('mouseleave', () => { activeCursor = CURSORS[0]; });
+      zoneGrid.appendChild(z);
+    });
+
+    document.getElementById('btnToggleCardsBg').addEventListener('click', () => {
+      document.querySelectorAll('.cursor-card').forEach(el => el.classList.toggle('light-mode'));
+    });
+
+    const pg = document.getElementById('playground');
+    document.getElementById('btnTogglePgBg').addEventListener('click', () => {
+      pg.classList.toggle('light-bg');
+    });
+
+    let trailOn = true, clickOn = true;
+    document.getElementById('btnToggleTrail').addEventListener('click', function() {
+      trailOn = !trailOn;
+      this.classList.toggle('active', trailOn);
+      this.textContent = 'Đuôi Kẹo Neon: ' + (trailOn ? 'BẬT' : 'TẮT');
+    });
+    document.getElementById('btnToggleClick').addEventListener('click', function() {
+      clickOn = !clickOn;
+      this.classList.toggle('active', clickOn);
+      this.textContent = 'Bong Bóng Click: ' + (clickOn ? 'BẬT' : 'TẮT');
+    });
+
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let mouseX = -200, mouseY = -200, inside = false;
+    const trail = [];
+    const waves = [];
+    const sparks = [];
+
+    function resizeCanvas() {
+      const r = pg.getBoundingClientRect();
+      canvas.width = r.width;
+      canvas.height = r.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    pg.addEventListener('mouseenter', () => { inside = true; resizeCanvas(); });
+    pg.addEventListener('mouseleave', () => { inside = false; });
+    pg.addEventListener('mousemove', e => {
+      const r = pg.getBoundingClientRect();
+      const nx = e.clientX - r.left;
+      const ny = e.clientY - r.top;
+      if (trailOn && inside && mouseX > -100) {
+        const dx = nx - mouseX, dy = ny - mouseY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1.5) {
+          const steps = Math.min(6, Math.max(1, Math.floor(dist / 8)));
+          for (let s = 1; s <= steps; s++) {
+            const f = s / steps;
+            trail.push({ x: mouseX + dx * f, y: mouseY + dy * f, age: 0, max: 0.26 });
+          }
+        }
+      }
+      mouseX = nx; mouseY = ny; inside = true;
+    });
+
+    pg.addEventListener('mousedown', e => {
+      if (!clickOn) return;
+      const r = pg.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const right = e.button === 2;
+      waves.push({ x, y, age: 0, max: 0.46, right, base: Math.random() * Math.PI * 2 });
+      for (let i = 0; i < 10; i++) {
+        const a = (Math.PI * 2 * i / 10) + (Math.random() - 0.5) * 0.35;
+        const spd = 85 + Math.random() * 115;
+        sparks.push({
+          x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          age: 0, max: 0.36 + Math.random() * 0.14,
+          col: i % 2 === 0 ? '#2df5ff' : '#ff4bb9',
+          star: i % 3 === 0,
+          size: 3.5 + Math.random() * 2.2
+        });
+      }
+    });
+    pg.addEventListener('contextmenu', e => e.preventDefault());
+
+    function drawCuteStar(x, y, r, col, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        const rad = i % 2 === 0 ? r : r * 0.38;
+        const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+        i === 0 ? ctx.moveTo(px, py) : ctx.quadraticCurveTo(x, y, px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    let lastT = performance.now();
+    let fpsFrames = 0, fpsAcc = 0;
+    const fpsBadge = document.getElementById('fpsBadge');
+
+    function tick(now) {
+      const rawDt = (now - lastT) / 1000;
+      const dt = Math.min(0.05, Math.max(0.0005, rawDt));
+      lastT = now;
+
+      fpsFrames++;
+      fpsAcc += rawDt;
+      if (fpsAcc >= 0.5) {
+        const measured = Math.round(fpsFrames / fpsAcc);
+        fpsBadge.textContent = `⚡ Thực tế: ${measured} FPS (Chuột 120 FPS)`;
+        fpsFrames = 0; fpsAcc = 0;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Plump rounded jelly ribbon trail
+      for (let i = trail.length - 1; i >= 0; i--) {
+        trail[i].age += dt;
+        if (trail[i].age >= trail[i].max) trail.splice(i, 1);
+      }
+      if (trailOn && trail.length > 1) {
+        for (let i = 1; i < trail.length; i++) {
+          const p0 = trail[i - 1], p1 = trail[i];
+          const life = 1 - p1.age / p1.max;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = `rgba(45, 245, 255, ${life * 0.34})`;
+          ctx.lineWidth = 15 * life + 3;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+
+          ctx.strokeStyle = `rgba(255, 75, 185, ${life * 0.78})`;
+          ctx.lineWidth = 7 * life + 1.5;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+
+          ctx.strokeStyle = `rgba(250, 252, 255, ${life * 0.94})`;
+          ctx.lineWidth = 2.6 * life + 0.8;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Cute Rounded Click Waves (Double Bubble or 5-Petal Sakura Flower!)
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i];
+        w.age += dt;
+        if (w.age >= w.max) { waves.splice(i, 1); continue; }
+        const p = w.age / w.max;
+        const ease = 1 - Math.pow(1 - p, 3);
+        const fade = 1 - p;
+        const rad = 10 + 54 * ease;
+        ctx.save();
+        ctx.strokeStyle = w.right ? `rgba(255, 75, 185, ${fade * 0.92})` : `rgba(45, 245, 255, ${fade * 0.92})`;
+        ctx.shadowColor = w.right ? '#ff4bb9' : '#2df5ff';
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3.8 * fade + 1;
+        ctx.beginPath();
+        if (w.right) {
+          const steps = 60;
+          for (let s = 0; s <= steps; s++) {
+            const theta = (s / steps) * Math.PI * 2;
+            const r = rad * (1 + 0.16 * Math.cos(5 * theta));
+            const a = theta + w.base + p * 0.9;
+            const px = w.x + Math.cos(a) * r, py = w.y + Math.sin(a) * r;
+            s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        } else {
+          ctx.arc(w.x, w.y, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(255, 75, 185, ${fade * 0.78})`;
+          ctx.lineWidth = 2.6 * fade + 0.8;
+          ctx.arc(w.x, w.y, 5 + 32 * ease, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Glossy Candy Bubbles & Cute 4-Point Stars
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.age += dt;
+        if (sp.age >= sp.max) { sparks.splice(i, 1); continue; }
+        sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+        const damp = Math.max(0.2, 1 - 4.2 * dt);
+        sp.vx *= damp; sp.vy *= damp;
+        const life = 1 - sp.age / sp.max;
+        const r = sp.size * (0.35 + 0.65 * life);
+        if (sp.star) {
+          drawCuteStar(sp.x, sp.y, r * 1.5, '#ffda6e', life);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = life;
+          ctx.fillStyle = sp.col;
+          ctx.shadowColor = sp.col;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(sp.x - r * 0.32, sp.y - r * 0.32, r * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Live TRUE 120 FPS Animated Cute Cursor Sprite
+      if (inside && activeCursor) {
+        const img = spriteImages[activeCursor.id];
+        if (img && img.complete) {
+          const frame = Math.floor((now / 1000) * 120) % 120;
+          const scale = 48 / 64;
+          ctx.drawImage(
+            img,
+            frame * 64, 0, 64, 64,
+            mouseX - activeCursor.hx * scale,
+            mouseY - activeCursor.hy * scale,
+            48, 48
+          );
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
